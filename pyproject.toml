@@ -5,7 +5,7 @@ description = "Extract Assam 2026 electoral-roll metadata and elector lists from
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
-authors = [{ name = "Gaurav Sood", email = "contact@gsood.com" }]
+authors = [{ name = "Gaurav Sood" }]
 keywords = ["electoral-rolls", "india", "assam", "ocr", "elections", "polling-stations"]
 classifiers = [
     "Development Status :: 3 - Alpha",
