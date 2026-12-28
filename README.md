@@ -20,10 +20,14 @@ to decompress byte-identical to what the pipeline wrote.
 |---|--:|---|
 | `parts.jsonl.gz` | 31,486 | **authoritative** — real integers, `null` distinct from `""`, sections nested per part |
 | `parts.csv.gz` | 31,486 | the same rows, flat, `utf-8-sig` so Excel renders Assamese |
-| `part_sections.csv.gz` | 47,290 | one row per numbered area, joins on `(ac_no, part_no)` |
+| `part_sections.csv.gz` | 47,290 | one row per numbered area, join `(ac_no, part_no)` to `parts.(ac_no_file, part_no_file)` |
 | `transliteration.csv.gz` | 46,644 | native → romanized lookup for all seven name fields, anchored to India Post where possible ([details](docs/ROMANIZATION.md)) |
 | `report.json` | — | accuracy, overall and per language |
 | `SHA256SUMS` | — | check a download |
+
+Extraction runs write `manifest.json` beside their shards by default. Use a separate output
+directory for each trial or concurrent worker. The tracked `dataset/electors_manifest.json` describes the release
+and should only be refreshed after statewide verification with `make elector-release`.
 
 The verified elector-level release artifact is staged for publication:
 

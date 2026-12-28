@@ -2475,6 +2475,30 @@ class TestRunnerAcrossConstituencies:
         with pytest.raises(ValueError, match="cannot read an AC number"):
             run._ac_number(Path("rolls.zip"))
 
+    def test_trial_manifest_stays_beside_the_shard(self, tmp_path, monkeypatch):
+        from electors import cli
+
+        monkeypatch.chdir(tmp_path)
+        release = Path("dataset/electors_manifest.json")
+        release.parent.mkdir()
+        release.write_text('{"1": {"parts": 2}}')
+        shard = output.write_shard([], 1, directory=tmp_path / "trial")
+        output.update_manifest(1, shard, {"rows": 0})
+        assert json.loads(release.read_text()) == {"1": {"parts": 2}}
+        assert json.loads((shard.parent / "manifest.json").read_text())["1"]["rows"] == 0
+        args = cli.build_parser().parse_args(["run", "AC1_ASM.zip", "--limit", "1"])
+        assert args.manifest is None
+
+    def test_run_cannot_target_the_release_manifest(self, tmp_path, monkeypatch):
+        monkeypatch.chdir(tmp_path)
+        release = Path("dataset/electors_manifest.json").resolve()
+        shard = output.write_shard([], 1, directory=tmp_path)
+        with pytest.raises(ValueError, match="release manifest"):
+            output.update_manifest(1, shard, {"rows": 0}, manifest=release)
+        with pytest.raises(ValueError, match="release manifest"):
+            run.run_ac(Path("AC1_ASM.zip"), tmp_path, "", manifest=release)
+        assert not release.exists()
+
     def test_the_manifest_accumulates_rather_than_replacing(self, tmp_path):
         """Five constituencies must leave five entries, not the last one."""
         manifest = tmp_path / "manifest.json"

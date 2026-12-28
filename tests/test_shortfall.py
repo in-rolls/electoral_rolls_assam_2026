@@ -76,7 +76,7 @@ def test_a_mangled_part_fails() -> None:
 def test_many_small_shortfalls_still_fail() -> None:
     """Marginal loss is tolerated, not unlimited: 0.1% of the constituency is the cap."""
     verdict = run.shortfall_verdict(_found([(800, -3)] * 400, 216_865, 222))
-    assert "short of the printed totals" in verdict
+    assert "absolute difference from printed totals" in verdict
 
 
 def test_extra_rows_are_judged_the_same_as_missing_ones() -> None:

@@ -57,10 +57,6 @@ class ACRun:
     parts_measured: int = 0
     parts_matching: int = 0
     residuals: List[Dict[str, Any]] = field(default_factory=list)
-    #: Rows the roll's own printed totals say are missing. Published constituencies are
-    #: allowed a small, structural-loss-free shortfall, so the figure has to travel with the
-    #: data rather than only appearing in a log nobody keeps.
-    rows_short: int = 0
     #: Watermarked deletions detected, against what the roll's own arithmetic implies.
     struck_off: Dict[str, Any] = field(default_factory=dict)
     failed_parts: List[Dict[str, str]] = field(default_factory=list)
@@ -74,13 +70,17 @@ class ACRun:
         return vision.cost(self.images_billed)
 
     def as_manifest_entry(self) -> Dict[str, Any]:
+        # The run gate checks larger discrepancies too. Release statistics count only
+        # exact matches and near matches, as independently verified from the shard.
+        gaps = [abs(item["diff"]) for item in self.residuals]
+        usable = [gap for gap in gaps if gap <= output.RELEASE_TOLERANCE]
         return {
             "rows": self.rows,
             "parts": self.parts,
             "parts_published": self.parts_published,
-            "parts_measured": self.parts_measured,
+            "parts_measured": self.parts_matching + len(usable),
             "parts_matching_roll": self.parts_matching,
-            "rows_short_of_printed": self.rows_short,
+            "rows_short_of_printed": sum(usable),
             "parts_failed": len(self.failed_parts),
             "struck_off_detected": self.struck_off.get("detected"),
             "struck_off_implied": self.struck_off.get("implied"),
@@ -433,7 +433,8 @@ def shortfall_verdict(found: Dict[str, Any]) -> str:
     allowed = rows * MAX_TOTAL_SHORTFALL
     if short > allowed:
         return (
-            f"{short} rows short of the printed totals across {len(found['residuals'])} parts, "
+            f"{short} rows of absolute difference from printed totals "
+            f"across {len(found['residuals'])} parts, "
             f"over the {allowed:,.0f} ({MAX_TOTAL_SHORTFALL:.1%}) this constituency allows"
         )
     return ""
@@ -547,13 +548,14 @@ def run_ac(
     work_dir: Path,
     api_key: str,
     shard_dir: Path = output.SHARD_DIR,
-    manifest: Path = output.MANIFEST,
+    manifest: Optional[Path] = None,
     limit: Optional[int] = None,
     workers: int = 4,
     vision_workers: int = VISION_WORKERS,
     log: Optional[Callable[[str], None]] = None,
 ) -> ACRun:
     """One constituency, end to end. The AC number is the only thing that changes."""
+    manifest = output.run_manifest(shard_dir, manifest)
     say = log or (lambda _message: None)
     ac_no = _ac_number(zip_path)
     run = ACRun(ac_no=ac_no)
@@ -621,7 +623,6 @@ def run_ac(
     run.parts_measured = found["measured"]
     run.parts_matching = found["matching"]
     run.residuals = found["residuals"]
-    run.rows_short = found["short"]
     run.struck_off = struck_off_check(work_dir, rows, published_totals(ac_no))
 
     if found["measured"]:
@@ -672,7 +673,9 @@ def render_report(runs: Sequence[ACRun]) -> str:
     ]
     unmeasured = sum(r.parts for r in ok) - measured
     if unmeasured:
-        lines.append(f"   unmeasured            {unmeasured} parts, closing page unreadable")
+        lines.append(
+            f"   unmeasured            {unmeasured} parts, closing total missing or inconsistent"
+        )
     detected = sum(r.struck_off.get("detected", 0) for r in ok)
     implied = sum(r.struck_off.get("implied", 0) for r in ok)
     if implied or detected:

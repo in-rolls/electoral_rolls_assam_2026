@@ -24,7 +24,7 @@ language** — the core fields are identical across the three editions.
 |---|---|--:|--:|---|
 | `parts.jsonl` | one part | 31,486 | 98 MB | **authoritative** — real types, real nulls, sections nested |
 | `parts.csv` | one part | 31,486 | 52 MB | flat, `utf-8-sig` |
-| `part_sections.csv` | one section | 47,290 | 4 MB | joins on `(ac_no, part_no)` |
+| `part_sections.csv` | one section | 47,290 | 4 MB | join `(ac_no, part_no)` to `parts.(ac_no_file, part_no_file)` |
 | `report.json` | — | — | — | accuracy figures, overall and per language |
 | `review.html` | flagged parts | 185 | — | page image beside extracted values |
 
@@ -199,7 +199,9 @@ AC. **Written alongside the raw value, never over it.**
 
 The numbered area list within a part — one-to-many (1 to 9 per part here), which is why it
 is a separate table. In `parts.jsonl` it is nested under `sections` instead, so each line
-stays a self-contained record.
+stays a self-contained record. Check that every section matches exactly one part.
+The same-named fields in `parts` are OCR readings. Using them drops 303 sections
+and adds four extra matches in an inner join.
 
 ---
 

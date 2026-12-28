@@ -174,7 +174,11 @@ def verify_shard(
         for part, section in zip(columns["part_no"], columns["roll_section"])
         if section == "addition"
     )
-    usable = {part: total for part, total in printed.items() if abs(main[part] - total) <= 2}
+    usable = {
+        part: total
+        for part, total in printed.items()
+        if abs(main[part] - total) <= output.RELEASE_TOLERANCE
+    }
     expected_reconciliation = {
         "parts_measured": len(usable),
         "parts_matching_roll": sum(main[part] == total for part, total in usable.items()),
