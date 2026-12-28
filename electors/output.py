@@ -23,6 +23,7 @@ import pyarrow.parquet as pq
 
 from .extract import COLUMNS
 
+RELEASE_TOLERANCE = 2
 SHARD_DIR = Path("out/electors")
 MANIFEST = Path("dataset/electors_manifest.json")
 
@@ -133,13 +134,25 @@ def merge_entries(directory: Path = SHARD_DIR) -> Dict[str, Any]:
     return dict(sorted(out.items(), key=lambda kv: int(kv[0])))
 
 
+def run_manifest(directory: Path, manifest: Path | None) -> Path:
+    """Local runs can cover a single part. Publication requires separate verification."""
+    target = directory / "manifest.json" if manifest is None else manifest
+    if target.resolve() in {
+        MANIFEST.resolve(),
+        (Path(__file__).resolve().parents[1] / MANIFEST).resolve(),
+    }:
+        raise ValueError("Use a local run manifest, not the release manifest")
+    return target
+
+
 def update_manifest(
     ac_no: int,
     path: Path,
     reconciliation: Dict[str, Any],
-    manifest: Path = MANIFEST,
+    manifest: Path | None = None,
 ) -> Dict[str, Any]:
-    """Record one shard in the committed manifest, replacing any earlier entry for that AC."""
+    """Record one shard. Each run manifest requires a single writer."""
+    manifest = run_manifest(path.parent, manifest)
     entries: Dict[str, Any] = {}
     if manifest.exists():
         entries = json.loads(manifest.read_text(encoding="utf-8"))

@@ -315,3 +315,29 @@ def test_release_refuses_incorrect_ocr_engine_provenance(tmp_path):
 
     with pytest.raises(release.ReleaseError, match="unexpected engine"):
         release.build(shards, parts, tmp_path / "state.parquet", expected_acs=(1,))
+
+
+def test_manifest_uses_release_tolerance_even_when_run_checks_more_parts(tmp_path):
+    from electors import run
+
+    rows = [row(1, i) for i in range(1, 4)]
+    shard = write_shard(tmp_path, 1, rows)
+    bundle = json.loads(shard.with_suffix(".verify.json").read_text())
+    bundle["printed_totals"] = {"1": 1, "2": 3, "3": 4}
+    shard.with_suffix(".verify.json").write_text(json.dumps(bundle))
+    result = run.ACRun(
+        ac_no=1,
+        rows=3,
+        parts=3,
+        parts_published=3,
+        parts_measured=3,
+        parts_matching=1,
+        residuals=[{"diff": -2}, {"diff": -3}],
+        struck_off={"detected": 0, "implied": 0},
+    )
+    entry = result.as_manifest_entry()
+    output.write_entry(1, shard, entry, directory=tmp_path)
+    assert release.verify_shard(shard, 1, {1, 2, 3}, {1: 1, 2: 1, 3: 1}) == 3
+    assert entry["parts_measured"] == 2
+    assert entry["rows_short_of_printed"] == 2
+    assert result.parts_measured == 3

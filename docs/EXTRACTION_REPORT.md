@@ -60,13 +60,15 @@ age, 72.98% for sex, and 66.85% for EPIC. No part falls below the 50% release fl
 Every part has exact agreement between its stage-one boxes and final rows. This is the primary
 row-completeness check because it does not depend on OCR text.
 
-Closing totals provide a second, less complete check. The pipeline obtained a usable printed
-main-list total for 27,836 parts, or 88.4% of all parts. Of those, 27,315 parts, or 98.1%, match
-exactly. The other 521 usable totals differ by one or two rows and have a combined absolute
-discrepancy of 796 rows, 0.0031% of the release. The remaining 3,650 closing totals were unreadable
-or contradicted the independently counted box geometry, so the report labels those parts
-unmeasured instead of treating a suspect OCR total as truth. All 261 parts in the rebuilt English
-constituency have usable totals and match exactly.
+Closing totals provide a second, less complete check. A printed main-list total counts as usable
+only if it differs from the extracted main-list count by at most two rows. Of the 27,836 parts
+that meet this condition (88.4% of all parts), 27,315 match exactly (98.1%). This confirms exact
+agreement for 86.75% of all 31,486 parts.
+The other 521 usable totals differ by one or two rows and have a combined absolute
+discrepancy of 796 rows, 0.0031% of the release. Despite its name, `rows_short_of_printed`
+counts differences in both directions. For the remaining 3,650 parts the printed total
+was missing or differed by more than two rows. The manifest cannot distinguish these cases.
+All 261 parts in the rebuilt English constituency have usable totals and match exactly.
 
 The info pages publish a statewide net count of 24,958,139. Removing the 9 deletion-sheet rows
 and the 1,008,607 rows with a detected status code leaves 25,034,734 rows, which is 76,595 above

@@ -1024,7 +1024,7 @@ def cmd_run(args: argparse.Namespace) -> int:
             work,
             api_key,
             shard_dir=Path(args.shards),
-            manifest=Path(args.manifest),
+            manifest=args.manifest,
             limit=args.limit or None,
             workers=args.workers,
             log=print,
@@ -1413,7 +1413,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("zips", nargs="+", help="one or more AC zips, e.g. data/ac_rolls/AC*.zip")
     p_run.add_argument("--work", default="out/stage1", help="where prepared parts live")
     p_run.add_argument("--shards", default=str(output.SHARD_DIR))
-    p_run.add_argument("--manifest", default=str(output.MANIFEST))
+    p_run.add_argument(
+        "--manifest", type=Path, help="run manifest (default: manifest.json beside the shards)"
+    )
     p_run.add_argument("--workers", type=int, default=8)
     p_run.add_argument("--limit", type=int, default=0, help="first N parts of each AC only")
     p_run.add_argument(
