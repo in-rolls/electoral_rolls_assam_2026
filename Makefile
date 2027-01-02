@@ -4,7 +4,7 @@ PY := .venv/bin/python
 PIP := uv pip install --python .venv/bin/python
 
 .venv:
-	uv venv --python 3.12 .venv
+	uv venv --python 3.14 .venv
 
 install: .venv
 	$(PIP) -e ".[dev]"
