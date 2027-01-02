@@ -3,7 +3,7 @@ name = "assam-rolls"
 version = "0.1.0"
 description = "Extract Assam 2026 electoral-roll metadata and elector lists from scanned PDFs"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.14"
 license = "MIT"
 authors = [{ name = "Gaurav Sood" }]
 keywords = ["electoral-rolls", "india", "assam", "ocr", "elections", "polling-stations"]
@@ -54,7 +54,7 @@ assam_rolls = ["profiles/*.json"]
 
 [tool.black]
 line-length = 100
-target-version = ["py310"]
+target-version = ["py314"]
 
 [tool.isort]
 profile = "black"

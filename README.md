@@ -155,7 +155,7 @@ the extracted values.
 ## Install
 
 Requires [poppler](https://poppler.freedesktop.org/), Tesseract 5 with the Assamese,
-Bengali and English language models, and Python 3.10+.
+Bengali and English language models, and Python 3.14+.
 
 ```bash
 brew install poppler tesseract      # Debian: apt-get install poppler-utils tesseract-ocr
